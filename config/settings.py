@@ -83,7 +83,7 @@ JAZZMIN_UI_TWEAKS = {
     # "theme" : "united",
     # "theme" : "yeti",
     #  Dark themes
-    "theme": "darkly",
+    "theme": "darkly",               
     # "theme" : "slate",
     # "theme" : "cyborg",
     # "theme" : "solar",
