@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 
 from .models import Developer, Game, Platform
 from .serializers import DeveloperSerializer, GameSerializer
+from .permissions import IsEditorOrReadOnly
 
 logger = logging.getLogger(__name__)
 CACHE_TTL = 60
@@ -48,6 +49,7 @@ class HelloAPIView(APIView):
 
 
 class GameViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsEditorOrReadOnly]
     serializer_class = GameSerializer
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["title", "genre", "developer__name"]
