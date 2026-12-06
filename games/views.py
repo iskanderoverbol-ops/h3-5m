@@ -7,6 +7,7 @@ from django.db.models import Prefetch
 from django.http import JsonResponse
 from rest_framework import filters, status, viewsets
 from rest_framework.generics import GenericAPIView
+from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
 from rest_framework.views import APIView
@@ -194,3 +195,18 @@ class DeveloperDetailAPIView(GenericAPIView):
             )
         developer.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+class PlatformGameListAPIView(ListModelMixin, GenericAPIView):
+    serializer_class = GameSerializer
+
+    def get_queryset(self):
+        platform_id = self.kwargs["platform_id"]
+        return (
+            Game.objects.filter(platforms__id=platform_id)
+            .select_related("developer")
+            .prefetch_related("platforms")
+            .distinct()
+        )
+
+    def get(self, request, *args, **kwargs):
+        return self.list(request, *args, **kwargs)

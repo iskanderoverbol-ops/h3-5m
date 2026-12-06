@@ -15,5 +15,6 @@ urlpatterns = [
     path('hello/',  views.HelloAPIView.as_view()),
     path('developers/', views.DeveloperListCreateAPIView.as_view()),
     path('developers/<int:id>/', views.DeveloperDetailAPIView.as_view()),
+    path('platforms/<int:platform_id>/games/', views.PlatformGameListAPIView.as_view()),
     path('',        include(router.urls)),
 ]
