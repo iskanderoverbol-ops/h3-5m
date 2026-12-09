@@ -117,3 +117,26 @@ class Note(models.Model):
 
     def __str__(self):
         return f"Заметка {self.owner} к {self.game}"
+
+class Review(models.Model):
+    game = models.ForeignKey(
+        Game,
+        on_delete=models.CASCADE,
+        related_name="reviews"
+    )
+    text = models.TextField()
+    rating = models.PositiveSmallIntegerField(
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(5)
+        ]
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = "Отзыв"
+        verbose_name_plural = "Отзывы"
+
+    def __str__(self):
+        return f"Отзыв {self.rating}/5 к {self.game}"

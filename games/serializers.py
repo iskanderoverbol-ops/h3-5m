@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Game, Developer, Platform, Note
+from .models import Game, Developer, Platform, Note, Review
 
 class DeveloperSerializer(serializers.ModelSerializer):
 
@@ -98,3 +98,22 @@ class NoteSerializer(serializers.ModelSerializer):
         if not value:
             raise serializers.ValidationError("Текст заметки не может быть пустым.")
         return value
+
+class ReviewSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Review
+
+        fields = [
+            "id",
+            "game",
+            "text",
+            "rating",
+            "created_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "game",
+            "created_at",
+        ]

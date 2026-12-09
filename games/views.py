@@ -1,6 +1,3 @@
-
-
-
 import logging
 import hashlib
 from decimal import Decimal, InvalidOperation
@@ -8,18 +5,21 @@ from decimal import Decimal, InvalidOperation
 from django.core.cache import cache
 from django.db.models import Prefetch
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import filters, status, viewsets
 from rest_framework.generics import GenericAPIView
-from rest_framework.mixins import ListModelMixin
+from rest_framework.mixins import CreateModelMixin, ListModelMixin
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
 from rest_framework.views import APIView
-from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework.permissions import IsAuthenticated
 
-from .models import Developer, Game, Platform, Note
-from .permissions import IsOwner, IsEditorOrReadOnly
-from .serializers import DeveloperSerializer, GameSerializer, NoteSerializer
+from .models import Developer, Game, Platform, Note, Review
+from .permissions import IsEditorOrReadOnly, IsOwner
+from .serializers import (
+    DeveloperSerializer, GameSerializer, NoteSerializer, ReviewSerializer
+)
 
 logger = logging.getLogger(__name__)
 CACHE_TTL = 60
