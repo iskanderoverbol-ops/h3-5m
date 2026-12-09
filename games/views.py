@@ -1,3 +1,6 @@
+
+
+
 import logging
 import hashlib
 from decimal import Decimal, InvalidOperation
@@ -11,10 +14,12 @@ from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework.permissions import IsAuthenticated
 
-from .models import Developer, Game, Platform
-from .serializers import DeveloperSerializer, GameSerializer
-from .permissions import IsEditorOrReadOnly
+from .models import Developer, Game, Platform, Note
+from .permissions import IsOwner, IsEditorOrReadOnly
+from .serializers import DeveloperSerializer, GameSerializer, NoteSerializer
 
 logger = logging.getLogger(__name__)
 CACHE_TTL = 60
@@ -212,3 +217,29 @@ class PlatformGameListAPIView(ListModelMixin, GenericAPIView):
 
     def get(self, request, *args, **kwargs):
         return self.list(request, *args, **kwargs)
+
+@extend_schema(tags=["Заметки"])
+@extend_schema_view(
+    list=extend_schema(summary="Список моих заметок"),
+    retrieve=extend_schema(summary="Одна моя заметка"),
+    create=extend_schema(summary="Создать заметку к игре"),
+    update=extend_schema(summary="Полностью изменить заметку"),
+    partial_update=extend_schema(summary="Изменить часть полей заметки"),
+    destroy=extend_schema(summary="Удалить заметку"),
+)
+class NoteViewSet(viewsets.ModelViewSet):
+    serializer_class = NoteSerializer
+    permission_classes = [IsAuthenticated, IsOwner]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Note.objects.none()
+
+        queryset = Note.objects.filter(owner=self.request.user).select_related("game")
+        game_id = self.request.query_params.get("game")
+        if game_id and game_id.isdigit():
+            queryset = queryset.filter(game_id=game_id)
+        return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)

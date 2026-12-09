@@ -43,3 +43,7 @@ class IsEditorOrReadOnly(BasePermission):
             return user.is_superuser or user.groups.filter(name="Editors").exists()
 
         return user.is_staff
+
+class IsOwner(BasePermission):
+    def has_object_permission(self, request, view, obj):
+        return obj.owner_id == request.user.id

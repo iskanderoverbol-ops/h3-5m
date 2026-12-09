@@ -4,6 +4,7 @@ from . import views
 
 router = DefaultRouter()
 router.register("games", views.GameViewSet, basename="game")
+router.register("notes", views.NoteViewSet, basename="note")
 router.register(
     r"developers/(?P<developer_pk>\d+)/games",
     views.DeveloperGameViewSet,

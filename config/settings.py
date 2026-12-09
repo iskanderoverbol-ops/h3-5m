@@ -25,9 +25,11 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'debug_toolbar',
-
-    'games'
+    'drf_spectacular',
+    'games',
 ]
+
+
 
 JAZZMIN_SETTINGS = {
     'site_title': 'Администрирование каталога',
@@ -160,6 +162,8 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 10,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+
 }
 
 LOGGING = {
@@ -206,4 +210,10 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Games API",
+    "DESCRIPTION": "Каталог игр и личные заметки",
+    "VERSION": "1.0.0",
 }
